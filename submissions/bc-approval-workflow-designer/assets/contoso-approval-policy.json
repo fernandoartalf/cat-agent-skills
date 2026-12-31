@@ -1,0 +1,57 @@
+{
+  "context": {
+    "company": "Contoso Synthetic",
+    "environment": "Sandbox",
+    "bcVersion": "27.0",
+    "localization": "GB",
+    "localCurrency": "GBP",
+    "extensions": "None",
+    "snapshot": "2026-01-15T10:00:00Z",
+    "coverage": "Approval users, one user group, workflows, and requests for these synthetic scenarios only. Sales and request limits were not exported.",
+    "conventions": "A limit of \"None\" means no authority. \"Unlimited\" means the Unlimited checkbox is selected. An empty string is an explicit blank. A missing key means the column was not exported. Amounts exclude VAT and are in GBP unless a currency is given."
+  },
+  "policy": [
+    { "id": "R01", "rule": "Every purchase order needs approval before it is released.", "owner": "Finance director" },
+    { "id": "R02", "rule": "The purchasing manager approves purchase orders up to 10,000 GBP excluding VAT. Above that, the CFO also approves.", "owner": "Finance director" },
+    { "id": "R03", "rule": "Nobody completes approval of their own purchase or payment, including managers and the CFO.", "owner": "Controller" },
+    { "id": "R04", "rule": "Every payment journal batch is approved by both the controller and the finance manager before posting or payment export.", "owner": "Controller" },
+    { "id": "R05", "rule": "A new or changed vendor bank account is approved by someone else before it is used.", "owner": "Controller" },
+    { "id": "R06", "rule": "An absent approver is covered by a named substitute after 2 days, never by the requester.", "owner": "Finance director" }
+  ],
+  "approvalUserSetup": [
+    { "id": "U01", "userId": "BUYER", "approverId": "PURCHMGR", "purchaseLimit": "None", "substitute": "FINMGR", "approvalAdministrator": false },
+    { "id": "U02", "userId": "PURCHMGR", "approverId": "CFO", "purchaseLimit": 10000, "substitute": "", "approvalAdministrator": false },
+    { "id": "U03", "userId": "CFO", "approverId": "", "purchaseLimit": "Unlimited", "substitute": "", "approvalAdministrator": false },
+    { "id": "U04", "userId": "APCLERK", "approverId": "CONTROLLER", "purchaseLimit": "None", "substitute": "", "approvalAdministrator": false },
+    { "id": "U05", "userId": "CONTROLLER", "approverId": "CFO", "purchaseLimit": "None", "substitute": "FINMGR", "approvalAdministrator": true },
+    { "id": "U06", "userId": "FINMGR", "approverId": "CFO", "substitute": "CONTROLLER", "approvalAdministrator": false }
+  ],
+  "workflowUserGroups": [
+    {
+      "code": "FIN-PAY",
+      "members": [
+        { "id": "G01", "userId": "APCLERK", "sequence": 1 },
+        { "id": "G02", "userId": "CONTROLLER", "sequence": 2 },
+        { "id": "G03", "userId": "FINMGR", "sequence": 2 }
+      ]
+    }
+  ],
+  "workflows": [
+    { "id": "W01", "record": "Purchase order", "status": "proposed", "approverType": "Approver", "limitType": "Approver Chain", "delegateAfter": "2 days" },
+    { "id": "W02", "record": "Payment journal batch", "status": "proposed", "approverType": "Workflow User Group", "group": "FIN-PAY", "delegateAfter": "2 days" },
+    { "id": "W03", "record": "Payment journal batch", "status": "alternative under discussion", "approverType": "Approver", "limitType": "Approver Chain", "delegateAfter": "2 days" },
+    { "id": "W04", "record": "Vendor bank account", "status": "proposed", "event": "Approval of a vendor bank account is requested", "approverType": "Approver", "limitType": "Direct Approver", "useBeforeApproval": "not confirmed" }
+  ],
+  "requests": [
+    { "id": "Q01", "case": "A01", "workflow": "W01", "requester": "BUYER", "amount": 4000 },
+    { "id": "Q02", "case": "A02", "workflow": "W01", "requester": "BUYER", "amount": 10000 },
+    { "id": "Q03", "case": "A03", "workflow": "W01", "requester": "BUYER", "amount": 10001 },
+    { "id": "Q04", "case": "A04", "workflow": "W01", "requester": "PURCHMGR", "amount": 4000 },
+    { "id": "Q05", "case": "A05", "workflow": "W01", "requester": "CFO", "amount": 2500 },
+    { "id": "Q06", "case": "A06", "workflow": "W01", "requester": "FINMGR", "amount": 4000 },
+    { "id": "Q07", "case": "A07", "workflow": "W01", "requester": "BUYER", "amount": 11000, "currency": "EUR" },
+    { "id": "Q08", "case": "A08", "workflow": "W03", "requester": "APCLERK", "amount": 18500 },
+    { "id": "Q09", "case": "A09", "workflow": "W02", "requester": "APCLERK", "amount": 18500 },
+    { "id": "Q10", "case": "A10", "workflow": "W01", "requester": "BUYER", "amount": 4000, "absent": ["PURCHMGR"] }
+  ]
+}

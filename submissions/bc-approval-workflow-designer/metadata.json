@@ -1,0 +1,10 @@
+{
+  "name": "BC Approval Workflow Designer",
+  "description": "Turn an approval policy into a Business Central workflow design, and find self-approval, dead ends, and missing cover before go-live.",
+  "platforms": ["Cowork"],
+  "tags": ["business-central", "finance", "approvals", "workflow"],
+  "author": "Fernando Artigas",
+  "authorUrl": "https://github.com/fernandoartalf",
+  "category": "finance",
+  "version": "0.1.0"
+}
